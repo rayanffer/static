@@ -181,6 +181,16 @@ const PR=[
   }
   return res;
 }`,[[[[1,2,3,4]],[24,12,8,6]]],"O(n)","O(1)","Prefix products going right, suffix going left."],
+["arr","First Non-Repeated Character","Easy","Return the first character that appears exactly once, or null when every character repeats.","firstNonRepeated",`function firstNonRepeated(str) {
+  const seen = new Map();
+  for (const ch of str) {
+    seen.set(ch, (seen.get(ch) || 0) + 1);
+  }
+  for (const [ch, count] of seen) {
+    if (count === 1) return ch;
+  }
+  return null;
+}`,[[["swiss"],"w"],[["aabbcc"],null],[["leetcode"],"l"],[["aabbcdc"],"d"]],"O(n)","O(n)","Count every character first, then return the earliest one still at 1."],
 ["two","Two Sum II (Sorted)","Medium","1-indexed pair in a sorted array adding to target.","twoSumSorted",`function twoSumSorted(nums, target) {
   let l = 0, r = nums.length - 1;
   while (l < r) {
