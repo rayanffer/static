@@ -45,7 +45,7 @@ button.p{background:var(--acc);color:var(--bg);border-color:var(--acc)}button.on
 <main id="app"></main>
 <div id="kb"></div>
 <script>
-const PAT=[["arr","Arrays & Hashing","Trade memory for speed with maps and sets."],["two","Two Pointers","Walk inward from both ends."],["win","Sliding Window","Grow and shrink a moving range."],["bin","Binary Search","Halve the search space each step."],["stk","Stack & Queue","Last-in, first-out matching."],["lnk","Linked Lists","Rewire next pointers."],["tre","Trees","Recurse on left and right."],["gra","Graphs","DFS/BFS over grids and edges."],["bkt","Backtracking","Choose, explore, un-choose."],["dp","Dynamic Programming","Reuse overlapping subproblems."],["srt","Sorting","Classic sorts and interview staples."]];
+const PAT=[["arr","Arrays & Hashing","Trade memory for speed with maps and sets."],["two","Two Pointers","Walk inward from both ends."],["win","Sliding Window","Grow and shrink a moving range."],["bin","Binary Search","Halve the search space each step."],["stk","Stack & Queue","Last-in, first-out matching."],["lnk","Linked Lists","Rewire next pointers."],["tre","Trees","Recurse on left and right."],["gra","Graphs","DFS/BFS over grids and edges."],["bkt","Backtracking","Choose, explore, un-choose."],["dp","Dynamic Programming","Reuse overlapping subproblems."],["srt","Sorting","Classic sorts and interview staples."],["sql","SQL","Joins, aggregates and window functions, typed not executed."]];
 const PR=[
 ["arr","Two Sum","Easy","Return indices of two numbers adding to target.","twoSum",`function twoSum(nums, target) {
   const seen = new Map();
@@ -461,7 +461,75 @@ const PR=[
     if (iv[i][0] < iv[i - 1][1]) return false;
   }
   return true;
-}`,[[[[[0,30],[5,10],[15,20]]],false],[[[[7,10],[2,4]]],true]],"O(n log n)","O(1)","After sorting by start, any overlap is with the previous meeting."]
+}`,[[[[[0,30],[5,10],[15,20]]],false],[[[[7,10],[2,4]]],true]],"O(n log n)","O(1)","After sorting by start, any overlap is with the previous meeting."],
+["sql","Employees Above Department Average","Medium","Tables: employees(id, name, dept_id, salary). List every employee who earns more than the average salary of their own department.",null,`SELECT e.name, e.salary, e.dept_id
+FROM employees e
+WHERE e.salary > (
+  SELECT AVG(d.salary)
+  FROM employees d
+  WHERE d.dept_id = e.dept_id
+)
+ORDER BY e.dept_id, e.salary DESC;`,[],"","","A correlated subquery re-runs per row; the outer dept_id is visible inside."],
+["sql","Highest Paid Department","Easy","Tables: employees(dept_id, salary), departments(id, name). Show the department name with the highest average salary.",null,`SELECT d.name, AVG(e.salary) AS avg_salary
+FROM employees e
+JOIN departments d ON d.id = e.dept_id
+GROUP BY d.name
+ORDER BY avg_salary DESC
+FETCH FIRST 1 ROW ONLY;`,[],"","","Aggregate first, then order by the alias — no window function needed."],
+["sql","Top 2 Earners Per Department","Medium","Tables: employees(id, name, dept_id, salary). Return the two highest paid employees in each department.",null,`WITH ranked AS (
+  SELECT e.name, e.dept_id, e.salary,
+         ROW_NUMBER() OVER (
+           PARTITION BY e.dept_id
+           ORDER BY e.salary DESC
+         ) AS rn
+  FROM employees e
+)
+SELECT r.name, r.dept_id, r.salary
+FROM ranked r
+WHERE r.rn <= 2
+ORDER BY r.dept_id, r.salary DESC;`,[],"","","Rank inside the partition, then filter on the rank in an outer query."],
+["sql","Customers With No Orders","Easy","Tables: customers(id, name), orders(customer_id). Find customers who have never placed an order.",null,`SELECT c.id, c.name
+FROM customers c
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM orders o
+  WHERE o.customer_id = c.id
+)
+ORDER BY c.name;`,[],"","","NOT EXISTS beats NOT IN when the inner column can be NULL."],
+["sql","Second Highest Salary","Easy","Table: employees(id, salary). Return the second highest salary as second_highest.",null,`SELECT MAX(salary) AS second_highest
+FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);`,[],"","","The max below the overall max is the second one — ties collapse naturally."],
+["sql","Running Total Per Customer","Medium","Tables: orders(id, customer_id, amount, ordered_on). Show each order with a running total of that customer's amount up to that date.",null,`SELECT o.customer_id, o.ordered_on, o.amount,
+       SUM(o.amount) OVER (
+         PARTITION BY o.customer_id
+         ORDER BY o.ordered_on
+       ) AS running_total
+FROM orders o
+ORDER BY o.customer_id, o.ordered_on;`,[],"","","SUM() OVER with PARTITION BY resets the accumulator per customer."],
+["sql","Duplicate Customer Emails","Easy","Table: customers(id, name, email). List every email that appears on more than one customer.",null,`SELECT email, COUNT(*) AS accounts
+FROM customers
+GROUP BY email
+HAVING COUNT(*) > 1
+ORDER BY accounts DESC;`,[],"","","WHERE filters rows before grouping; HAVING filters the groups."],
+["sql","Employees And Their Managers","Easy","Table: employees(id, name, manager_id). Show each employee next to their manager's name, including employees with no manager.",null,`SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON m.id = e.manager_id
+ORDER BY m.name, e.name;`,[],"","","A self join with LEFT keeps the top of the tree, whose manager_id is NULL."],
+["sql","Orders Per Month","Medium","Tables: orders(id, amount, ordered_on). Count orders and total revenue for every year and month.",null,`SELECT EXTRACT(YEAR FROM o.ordered_on) AS yr,
+       EXTRACT(MONTH FROM o.ordered_on) AS mo,
+       COUNT(*) AS orders,
+       SUM(o.amount) AS revenue
+FROM orders o
+GROUP BY EXTRACT(YEAR FROM o.ordered_on),
+         EXTRACT(MONTH FROM o.ordered_on)
+ORDER BY yr, mo;`,[],"","","EXTRACT is ANSI; repeating it in GROUP BY keeps the query portable."],
+["sql","Salary Rank Within Department","Medium","Tables: employees(id, name, dept_id, salary). Give each employee a dense rank by salary inside their department.",null,`SELECT e.name, e.dept_id, e.salary,
+       DENSE_RANK() OVER (
+         PARTITION BY e.dept_id
+         ORDER BY e.salary DESC
+       ) AS salary_rank
+FROM employees e
+ORDER BY e.dept_id, salary_rank;`,[],"","","DENSE_RANK leaves no gaps on ties; ROW_NUMBER would give them different ranks."],
 ].map((r,i)=>({id:i,pat:r[0],title:r[1],diff:r[2],desc:r[3],fn:r[4],sol:r[5],tests:r[6],tc:r[7],sc:r[8],ex:r[9]}));
 
 const ST=["Learn","Guided","Partial","Full"];
@@ -519,7 +587,7 @@ function pick(id){
 function start(q){S.q=q;S.qi=0;const g=prog[P().id];S.stage=g&&g.st?Math.min(3,Math.max(1,g.st.filter(Boolean).length)):0;begin()}
 function begin(){clearInterval(T.iv);T={pos:0,keys:0,errs:0,marks:[],start:0,done:false};S.view="play";draw()}
 
-function tok(s){const c=Array(s.length).fill("");s.replace(/(\/\/.*)|("(?:[^"\\]|\\.)*")|(\b\d+\b)|\b(function|const|let|return|for|of|if|else|while|new|continue|true|false|null|Infinity)\b/g,(m,a,b,n,k,o)=>{const t=a?"c":b?"s":n?"n":"k";for(let i=0;i<m.length;i++)c[o+i]=t;return m});return c}
+function tok(s){const c=Array(s.length).fill("");s.replace(/(\/\/.*|--\s.*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b\d+\b)|\b(function|const|let|return|for|of|if|else|while|new|continue|true|false|null|Infinity|SELECT|FROM|WHERE|GROUP|ORDER|BY|HAVING|JOIN|LEFT|RIGHT|INNER|OUTER|ON|AS|AND|OR|NOT|IN|IS|EXISTS|WITH|OVER|PARTITION|DESC|ASC|DISTINCT|COUNT|SUM|AVG|MIN|MAX|ROW_NUMBER|DENSE_RANK|RANK|EXTRACT|FETCH|FIRST|ROWS|ONLY|CASE|WHEN|THEN|ELSE|END|COALESCE|UNION|ALL)\b/g,(m,a,b,n,k,o)=>{const t=a?"c":b?"s":n?"n":"k";for(let i=0;i<m.length;i++)c[o+i]=t;return m});return c}
 function drawPlay(){
  const p=P();
  app.innerHTML=`<div class="row"><h2>${p.title} <span class="tag ${dc(p.diff)}">${p.diff}</span></h2><span class="dim">${S.pm==="seq"?"sequential":S.pm==="timed"?"timed":S.pm==="custom"?"custom "+(S.qi+1)+"/"+S.q.length:"free"}</span></div>
@@ -584,7 +652,7 @@ function finish(){
  const g=markStage(p,true);g.att=(g.att||0)+1;
  if(S.stage===3||true){const full=T.pos>=p.sol.length;if(full){g.done=1;g.wpm=Math.max(g.wpm||0,s.wpm);g.acc=Math.max(g.acc||0,s.acc);g.time=Math.min(g.time||1e9,s.t)}}
  sv("ct_prog",prog);S.view="res";draw();
- runTests(T.marks.every(m=>m!==2)||true?typed():"",p).then(r=>{T.tests=r;if(S.view==="res")drawRes()});
+ if(!p.fn||!p.tests||!p.tests.length){T.tests={skip:1};if(S.view==="res")drawRes();return}runTests(typed(),p).then(r=>{T.tests=r;if(S.view==="res")drawRes()});
 }
 function typed(){return P().sol.split("").map((c,i)=>T.marks[i]===undefined?"":c).join("")}
 const RUN=`(code,fn,tests)=>{let f;try{f=new Function(code+"\\n;return "+fn)()}catch(e){return {err:String(e)}}return tests.map(([a,x])=>{try{const g=f(...JSON.parse(JSON.stringify(a)));return {ok:JSON.stringify(g)===JSON.stringify(x),got:String(JSON.stringify(g))}}catch(e){return {ok:false,got:String(e)}}})}`;
@@ -602,12 +670,12 @@ function runTests(code,p){
 function drawRes(){
  const p=P(),s=T.res,t=T.tests;
  let tr="running tests…";
- if(t){tr=t.err?`<span class="fail">${t.err}</span>`:`<div class="${t.every(x=>x.ok)?"pass":"fail"}">${t.filter(x=>x.ok).length}/${t.length} tests passed</div>`+t.map((x,i)=>`<div class="${x.ok?"pass":"fail"}">${x.ok?"✓":"✗"} test ${i+1}${x.ok?"":" got "+x.got}</div>`).join("")}
+ if(t&&t.skip){tr='<span class="dim">No auto-run — SQL samples are typing practice only. Read the query back against the schema in the description.</span>'}else if(t){tr=t.err?`<span class="fail">${t.err}</span>`:`<div class="${t.every(x=>x.ok)?"pass":"fail"}">${t.filter(x=>x.ok).length}/${t.length} tests passed</div>`+t.map((x,i)=>`<div class="${x.ok?"pass":"fail"}">${x.ok?"✓":"✗"} test ${i+1}${x.ok?"":" got "+x.got}</div>`).join("")}
  const more=S.qi+1<S.q.length;
  app.innerHTML=`<h2>${p.title} · ${ST[S.stage]}</h2>
  <div class="big"><div><div class="stat">${s.wpm}</div>wpm</div><div><div class="stat">${Math.round(s.acc*100)}%</div>accuracy</div><div><div class="stat">${T.errs}</div>errors</div><div><div class="stat">${s.t.toFixed(1)}s</div>time</div></div>
  ${T.pos<p.sol.length?'<p class="dim">Time ran out before the solution was complete.</p>':""}
- <h2>Execution</h2><div>${tr}</div><div class="dim" style="margin-top:8px">Typing accuracy and algorithm correctness are separate metrics.</div>
+ <h2>${p.fn?"Execution":"Run"}</h2><div>${tr}</div><div class="dim" style="margin-top:8px">Typing accuracy and algorithm correctness are separate metrics.</div>
  <div class="bar"><button class="p" onclick="begin()">Retry</button>
  ${S.stage<3&&T.pos>=p.sol.length?`<button onclick="S.stage++;begin()">Next stage: ${ST[S.stage+1]}</button>`:""}
  ${more?`<button onclick="S.qi++;S.stage=1;begin()">Next problem</button>`:""}<button onclick="go('pat')">Problems</button><button onclick="go('home')">Pattern Explorer</button></div>`;
