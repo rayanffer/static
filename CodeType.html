@@ -572,23 +572,17 @@ ORDER BY e.dept_id, salary_rank;`,[],"","","DENSE_RANK leaves no gaps on ties; R
     let output = "";
     let count = 1;
 
-    for (let i = 1; i < str.length; i++) {
-        let prev = str[i - 1];
-        let cur = str[i];
-
-        if (prev === cur) {
+    for (let i = 1; i <= str.length; i++) {
+        if (str[i] === str[i - 1]) {
             count++;
         } else {
-            output += prev + count;
+            output += str[i - 1] + count;
             count = 1;
         }
     }
 
-    // Append the last group
-    output += str[str.length - 1] + count;
-
     return output;
-}`,[[["aaabbc"],"a3b2c1"],[["aabbbcccc"],"a2b3c4"],[["abc"],"a1b1c1"]],"O(n)","O(k)","Walk forward comparing each character with the previous one; flush the run when it changes, then append the final group. Assumes a non-empty string."],
+}`,[[["aaabbc"],"a3b2c1"],[["aabbbcccc"],"a2b3c4"],[["abc"],"a1b1c1"],[[""],""]],"O(n)","O(k)","Loop one past the end so the final run flushes inside the loop, with no separate append step."],
 ["js","Reverse the Words in a String","Medium","Reverse word order and collapse the extra spaces between words.","reverseWords",`function reverseWords(s) {
   return s.trim().split(/\\s+/).reverse().join(" ");
 }`,[[["the sky is blue"],"blue is sky the"],[["  hello   world  "],"world hello"],[[""],""]],"O(n)","O(n)","trim first, split on runs of whitespace, reverse, rejoin with a single space."],
