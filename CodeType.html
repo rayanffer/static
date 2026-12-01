@@ -568,17 +568,27 @@ ORDER BY e.dept_id, salary_rank;`,[],"","","DENSE_RANK leaves no gaps on ties; R
   }
   return [...dup];
 }`,[[[[1,2,3,2,1,2]],[2,1]],[[[1,2,3,4]],[]],[[["a","b","a"]],["a"]]],"O(n)","O(n)","Two sets: seen for first sighting, dup for repeats, so each value is reported once."],
-["js","Run-Length Compression","Medium","Compress runs of the same character, so aaabbc becomes a3b2c1.","compress",`function compress(s) {
-  let out = "";
-  let i = 0;
-  while (i < s.length) {
-    let j = i;
-    while (j < s.length && s[j] === s[i]) j++;
-    out += s[i] + (j - i);
-    i = j;
-  }
-  return out;
-}`,[[["aaabbc"],"a3b2c1"],[["abc"],"a1b1c1"],[[""],""]],"O(n)","O(k)","Walk the run with two pointers; j - i is the run length, then jump i to j."],
+["js","Run-Length Compression","Medium","Compress runs of the same character, so aaabbc becomes a3b2c1.","compress",`function compress(str) {
+    let output = "";
+    let count = 1;
+
+    for (let i = 1; i < str.length; i++) {
+        let prev = str[i - 1];
+        let cur = str[i];
+
+        if (prev === cur) {
+            count++;
+        } else {
+            output += prev + count;
+            count = 1;
+        }
+    }
+
+    // Append the last group
+    output += str[str.length - 1] + count;
+
+    return output;
+}`,[[["aaabbc"],"a3b2c1"],[["aabbbcccc"],"a2b3c4"],[["abc"],"a1b1c1"]],"O(n)","O(k)","Walk forward comparing each character with the previous one; flush the run when it changes, then append the final group. Assumes a non-empty string."],
 ["js","Reverse the Words in a String","Medium","Reverse word order and collapse the extra spaces between words.","reverseWords",`function reverseWords(s) {
   return s.trim().split(/\\s+/).reverse().join(" ");
 }`,[[["the sky is blue"],"blue is sky the"],[["  hello   world  "],"world hello"],[[""],""]],"O(n)","O(n)","trim first, split on runs of whitespace, reverse, rejoin with a single space."],
