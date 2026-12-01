@@ -45,7 +45,7 @@ button.p{background:var(--acc);color:var(--bg);border-color:var(--acc)}button.on
 <main id="app"></main>
 <div id="kb"></div>
 <script>
-const PAT=[["arr","Arrays & Hashing","Trade memory for speed with maps and sets."],["two","Two Pointers","Walk inward from both ends."],["win","Sliding Window","Grow and shrink a moving range."],["bin","Binary Search","Halve the search space each step."],["stk","Stack & Queue","Last-in, first-out matching."],["lnk","Linked Lists","Rewire next pointers."],["tre","Trees","Recurse on left and right."],["gra","Graphs","DFS/BFS over grids and edges."],["bkt","Backtracking","Choose, explore, un-choose."],["dp","Dynamic Programming","Reuse overlapping subproblems."],["srt","Sorting","Classic sorts and interview staples."],["sql","SQL","Joins, aggregates and window functions, typed not executed."]];
+const PAT=[["arr","Arrays & Hashing","Trade memory for speed with maps and sets."],["two","Two Pointers","Walk inward from both ends."],["win","Sliding Window","Grow and shrink a moving range."],["bin","Binary Search","Halve the search space each step."],["stk","Stack & Queue","Last-in, first-out matching."],["lnk","Linked Lists","Rewire next pointers."],["tre","Trees","Recurse on left and right."],["gra","Graphs","DFS/BFS over grids and edges."],["bkt","Backtracking","Choose, explore, un-choose."],["dp","Dynamic Programming","Reuse overlapping subproblems."],["srt","Sorting","Classic sorts and interview staples."],["sql","SQL","Joins, aggregates and window functions, typed not executed."],["js","JS Utilities","Everyday JavaScript you are asked to write from memory."]];
 const PR=[
 ["arr","Two Sum","Easy","Return indices of two numbers adding to target.","twoSum",`function twoSum(nums, target) {
   const seen = new Map();
@@ -530,6 +530,115 @@ ORDER BY yr, mo;`,[],"","","EXTRACT is ANSI; repeating it in GROUP BY keeps the 
        ) AS salary_rank
 FROM employees e
 ORDER BY e.dept_id, salary_rank;`,[],"","","DENSE_RANK leaves no gaps on ties; ROW_NUMBER would give them different ranks."],
+["js","Flatten a Nested Array","Medium","Flatten an array nested to any depth into one flat array.","flatten",`function flatten(arr) {
+  const out = [];
+  for (const v of arr) {
+    if (Array.isArray(v)) out.push(...flatten(v));
+    else out.push(v);
+  }
+  return out;
+}`,[[[[1,[2,[3,[4]],5]]],[1,2,3,4,5]],[[[[1,[2]],3]],[1,2,3]],[[[]],[]]],"O(n)","O(d)","Visit every element once; say the stack depth is O(d), not O(n), for nesting depth d."],
+["js","Debounce","Medium","Return a wrapper that runs fn only after calls stop for wait ms. Also say what is wrong with the naive version.",null,`function debounce(fn, wait) {
+  let timer = null;
+  return function (...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), wait);
+  };
+}`,[],"","","Naive version forgets clearTimeout, drops this and args, has no cancel or flush, and cannot do leading edge. Interviewers want all four."],
+["js","List to Lookup","Easy","Turn an API list into a plain object keyed by one field, for O(1) reads.","toLookup",`function toLookup(records, key) {
+  const map = {};
+  for (const r of records) map[r[key]] = r;
+  return map;
+}`,[[[[{"id":"u1","name":"Asha"},{"id":"u2","name":"Ravi"}],"id"],{"u1":{"id":"u1","name":"Asha"},"u2":{"id":"u2","name":"Ravi"}}]],"O(n)","O(n)","One pass to build the index; every later read is O(1) instead of an O(n) find."],
+["js","Group Records by a Field","Medium","Bucket an array of records by the value of one field.","groupBy",`function groupBy(records, key) {
+  const out = {};
+  for (const r of records) {
+    const k = r[key];
+    if (!out[k]) out[k] = [];
+    out[k].push(r);
+  }
+  return out;
+}`,[[[[{"id":1,"team":"a"},{"id":2,"team":"b"},{"id":3,"team":"a"}],"team"],{"a":[{"id":1,"team":"a"},{"id":3,"team":"a"}],"b":[{"id":2,"team":"b"}]}]],"O(n)","O(n)","Create the bucket on first sight, then push; key order follows first appearance."],
+["js","Find Duplicates","Easy","Return the values that appear more than once, each listed once.","findDuplicates",`function findDuplicates(arr) {
+  const seen = new Set();
+  const dup = new Set();
+  for (const v of arr) {
+    if (seen.has(v)) dup.add(v);
+    seen.add(v);
+  }
+  return [...dup];
+}`,[[[[1,2,3,2,1,2]],[2,1]],[[[1,2,3,4]],[]],[[["a","b","a"]],["a"]]],"O(n)","O(n)","Two sets: seen for first sighting, dup for repeats, so each value is reported once."],
+["js","Run-Length Compression","Medium","Compress runs of the same character, so aaabbc becomes a3b2c1.","compress",`function compress(s) {
+  let out = "";
+  let i = 0;
+  while (i < s.length) {
+    let j = i;
+    while (j < s.length && s[j] === s[i]) j++;
+    out += s[i] + (j - i);
+    i = j;
+  }
+  return out;
+}`,[[["aaabbc"],"a3b2c1"],[["abc"],"a1b1c1"],[[""],""]],"O(n)","O(k)","Walk the run with two pointers; j - i is the run length, then jump i to j."],
+["js","Reverse the Words in a String","Medium","Reverse word order and collapse the extra spaces between words.","reverseWords",`function reverseWords(s) {
+  return s.trim().split(/\\s+/).reverse().join(" ");
+}`,[[["the sky is blue"],"blue is sky the"],[["  hello   world  "],"world hello"],[[""],""]],"O(n)","O(n)","trim first, split on runs of whitespace, reverse, rejoin with a single space."],
+["js","Implement Promise.all","Hard","Resolve with every result in input order, and reject on the first rejection.",null,`function promiseAll(items) {
+  return new Promise((resolve, reject) => {
+    const out = new Array(items.length);
+    let left = items.length;
+    if (left === 0) return resolve(out);
+    items.forEach((item, i) => {
+      Promise.resolve(item).then((v) => {
+        out[i] = v;
+        if (--left === 0) resolve(out);
+      }, reject);
+    });
+  });
+}`,[],"","","Write by index so order is kept, wrap plain values in Promise.resolve, count down, reject on the first error."],
+["js","Run Async Tasks in Sequence","Medium","Await each task before starting the next, collecting results in order.",null,`async function runSequential(tasks) {
+  const out = [];
+  for (const task of tasks) {
+    out.push(await task());
+  }
+  return out;
+}`,[],"","","A for-of with await runs them one at a time; Promise.all would overlap them. Use this when each step needs the previous result."],
+["js","Deep Clone","Medium","Copy nested objects and arrays so mutating the copy cannot touch the original.","deepClone",`function deepClone(value) {
+  if (value === null || typeof value !== "object") return value;
+  if (Array.isArray(value)) return value.map(deepClone);
+  const out = {};
+  for (const k of Object.keys(value)) out[k] = deepClone(value[k]);
+  return out;
+}`,[[[{"a":1,"b":{"c":[1,2]}}],{"a":1,"b":{"c":[1,2]}}],[[[1,[2,{"d":3}]]],[1,[2,{"d":3}]]]],"O(n)","O(n)","Primitives first, then arrays, then plain objects. structuredClone is the modern answer."],
+["js","Deep Equality","Medium","Compare two values structurally instead of by reference.","deepEqual",`function deepEqual(a, b) {
+  if (a === b) return true;
+  if (typeof a !== "object" || typeof b !== "object") return false;
+  if (a === null || b === null) return false;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  return ka.every((k) => k in b && deepEqual(a[k], b[k]));
+}`,[[[{"a":1,"b":{"c":2}},{"a":1,"b":{"c":2}}],true],[[[1,2,3],[1,2,4]],false],[[{"a":1},[1]],false]],"O(n)","O(n)","Same keys, same values, recursively. JSON.stringify is cheaper but breaks on key order."],
+["js","Searchable List Component","Hard","A React list that filters by query and shows loading, error, empty and no-match states.",null,`function SearchableList({ query, items, loading, error }) {
+  if (loading) return <p role="status">Loading...</p>;
+  if (error) return <p role="alert">{error.message}</p>;
+
+  if (!items.length) return <p>Nothing here yet.</p>;
+
+  const q = query.trim().toLowerCase();
+  const shown = items.filter((it) =>
+    it.name.toLowerCase().includes(q)
+  );
+
+  if (!shown.length) return <p>No matches for {q}.</p>;
+
+  return (
+    <ul>
+      {shown.map((it) => (
+        <li key={it.id}>{it.name}</li>
+      ))}
+    </ul>
+  );
+}`,[],"","","Four states, in this order: loading, error, empty source, no matches. Key rows by id, never by index."],
+
 ].map((r,i)=>({id:i,pat:r[0],title:r[1],diff:r[2],desc:r[3],fn:r[4],sol:r[5],tests:r[6],tc:r[7],sc:r[8],ex:r[9]}));
 
 const ST=["Learn","Guided","Partial","Full"];
@@ -670,7 +779,7 @@ function runTests(code,p){
 function drawRes(){
  const p=P(),s=T.res,t=T.tests;
  let tr="running tests…";
- if(t&&t.skip){tr='<span class="dim">No auto-run — SQL samples are typing practice only. Read the query back against the schema in the description.</span>'}else if(t){tr=t.err?`<span class="fail">${t.err}</span>`:`<div class="${t.every(x=>x.ok)?"pass":"fail"}">${t.filter(x=>x.ok).length}/${t.length} tests passed</div>`+t.map((x,i)=>`<div class="${x.ok?"pass":"fail"}">${x.ok?"✓":"✗"} test ${i+1}${x.ok?"":" got "+x.got}</div>`).join("")}
+ if(t&&t.skip){tr='<span class="dim">No auto-run — '+(p.pat==="sql"?"SQL samples are typing practice only. Read the query back against the schema in the description.":"typing practice only. It returns a function or a promise, so the runner has nothing to compare.")+'</span>'}else if(t){tr=t.err?`<span class="fail">${t.err}</span>`:`<div class="${t.every(x=>x.ok)?"pass":"fail"}">${t.filter(x=>x.ok).length}/${t.length} tests passed</div>`+t.map((x,i)=>`<div class="${x.ok?"pass":"fail"}">${x.ok?"✓":"✗"} test ${i+1}${x.ok?"":" got "+x.got}</div>`).join("")}
  const more=S.qi+1<S.q.length;
  app.innerHTML=`<h2>${p.title} · ${ST[S.stage]}</h2>
  <div class="big"><div><div class="stat">${s.wpm}</div>wpm</div><div><div class="stat">${Math.round(s.acc*100)}%</div>accuracy</div><div><div class="stat">${T.errs}</div>errors</div><div><div class="stat">${s.t.toFixed(1)}s</div>time</div></div>
